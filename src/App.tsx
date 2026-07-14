@@ -31,7 +31,8 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<'student-pick' | 'student-eco' | 'kitchen-ccp' | 'admin-dash'>('student-pick');
 
   // --- Core Shared States ---
-  const [currentMenuPair] = useState<MenuPair>(SAMPLE_MENU_PAIRS[0]);
+  const [currentMenuPairIndex, setCurrentMenuPairIndex] = useState<number>(0);
+  const currentMenuPair = SAMPLE_MENU_PAIRS[currentMenuPairIndex];
   const [votes, setVotes] = useState<VoteRecord[]>([]);
   const [satisfactions, setSatisfactions] = useState<SatisfactionRecord[]>([]);
   const [ecoLogs, setEcoLogs] = useState<EcoLeaderLog[]>([]);
@@ -233,8 +234,8 @@ export default function App() {
                 <span className="font-extrabold text-emerald-600">🌳 {ecoLogs.length}건 기록</span>
               </div>
               <div className="px-3 text-left">
-                <span className="text-slate-500 block font-bold text-[10px] uppercase tracking-wider">오늘 식단 선호도</span>
-                <span className="font-extrabold text-indigo-600">👍 A선택 {votes.filter(v => v.optionId === 'opt-a-1').length}명</span>
+                <span className="text-slate-500 block font-bold text-[10px] uppercase tracking-wider">선택 식단 선호도</span>
+                <span className="font-extrabold text-indigo-600">👍 A선택 {votes.filter(v => v.optionId === currentMenuPair.optionA.id).length}명</span>
               </div>
             </div>
           </div>
@@ -274,6 +275,58 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* 7일간의 에코 식단 주간 캘린더 선택기 */}
+        {(activeTab === 'student-pick' || activeTab === 'admin-dash') && (
+          <div className="mb-8 bg-white p-5 rounded-3xl border-2.5 border-slate-900 shadow-[6px_6px_0px_0px_#0f172a] space-y-3">
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+              <div>
+                <h3 className="text-sm font-black text-slate-900 flex items-center gap-1.5 font-display">
+                  <Sparkles className="h-4.5 w-4.5 text-indigo-500" />
+                  📅 7일간의 다채로운 에코 식단표
+                </h3>
+                <p className="text-[11px] text-slate-500 font-bold">원하는 날짜를 클릭하여 다채로운 메뉴를 살펴보고 선호도 사전 투표에 참여해 보세요!</p>
+              </div>
+              <div className="text-[10px] font-extrabold text-indigo-700 bg-indigo-50 border-2 border-slate-900 px-2.5 py-1 rounded-lg w-fit">
+                현재 선택: {currentMenuPair.date}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+              {SAMPLE_MENU_PAIRS.map((pair, idx) => {
+                const isSelected = currentMenuPairIndex === idx;
+                const daysOfWeek = ['일', '월', '화', '수', '목', '금', '토'];
+                const dateObj = new Date(pair.date);
+                const dayName = daysOfWeek[dateObj.getDay()];
+                const userVoted = votes.some(v => v.date === pair.date && v.studentId === 'std-curr-user');
+
+                return (
+                  <button
+                    key={pair.date}
+                    onClick={() => setCurrentMenuPairIndex(idx)}
+                    className={`flex flex-col items-center justify-between p-3 rounded-2xl border-2 transition-all cursor-pointer text-center relative ${
+                      isSelected
+                        ? 'border-slate-900 bg-indigo-50 shadow-[3px_3px_0px_0px_#6366f1] translate-x-[-1px] translate-y-[-1px]'
+                        : 'border-slate-200 bg-white hover:border-slate-900 hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="text-xl mb-1">{pair.optionA.imageUrl}</div>
+                    <div className="text-[10px] font-black text-slate-400 font-mono leading-none">{pair.date.slice(5)}</div>
+                    <div className="text-xs font-black text-slate-900 mt-1 font-display">
+                      {dayName}요일
+                      {pair.date === '2026-07-15' && <span className="text-emerald-600 text-[9px] block font-mono">수다날</span>}
+                      {pair.date === '2026-07-18' && <span className="text-indigo-600 text-[9px] block font-mono font-black">에코🌱</span>}
+                    </div>
+                    {userVoted && (
+                      <span className="absolute top-1 right-1 text-[9px] font-black text-emerald-700 bg-emerald-50 border border-emerald-300 px-1 rounded-md">
+                        ✓
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}

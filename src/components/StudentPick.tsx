@@ -53,6 +53,15 @@ export default function StudentPick({
   const [surveySubmitted, setSurveySubmitted] = useState(false);
   const [isVotingLocked, setIsVotingLocked] = useState(false); // Simulate lunch starting, voting closes, satisfaction opens
 
+  // Reset survey form on menu date change
+  React.useEffect(() => {
+    setRating(0);
+    setHoverRating(0);
+    setSelectedTags([]);
+    setComment('');
+    setSurveySubmitted(false);
+  }, [currentMenuPair.date]);
+
   const toggleTag = (tag: string) => {
     if (selectedTags.includes(tag)) {
       setSelectedTags(selectedTags.filter(t => t !== tag));
