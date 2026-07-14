@@ -1,0 +1,6 @@
+{
+  "name": "친환경 급식 위생 및 탄소 기록 통합 시스템",
+  "description": "학생용 선호도 투표·만족도 조사, 조리사용 HACCP 스마트 위생관리 대장, 에코-리더 탄소 절감량 시각화를 제공하는 통합 급식 도우미 플랫폼",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
